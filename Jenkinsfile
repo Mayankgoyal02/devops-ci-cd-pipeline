@@ -6,6 +6,7 @@ pipeline {
     }
 
     stages {
+
         stage('Build') {
             steps {
                 sh 'cd app && mvn clean package'
@@ -27,13 +28,17 @@ pipeline {
                     usernameVariable: 'NEXUS_USER',
                     passwordVariable: 'NEXUS_PASS'
                 )]) {
-                    sh '''
-                    cd app
-                    mvn deploy \
-                    -DaltDeploymentRepository=nexus::http://nexus:8081/repository/maven-releases/ \
-                    -Dnexus.username=$NEXUS_USER \
-                    -Dnexus.password=$NEXUS_PASS
-                    '''
+                    configFileProvider([configFile(
+                        fileId: 'maven-settings',
+                        variable: 'MAVEN_SETTINGS'
+                    )]) {
+                        sh '''
+                        cd app
+                        mvn deploy \
+                        -s $MAVEN_SETTINGS \
+                        -DaltDeploymentRepository=nexus::http://nexus:8081/repository/maven-releases/
+                        '''
+                    }
                 }
             }
         }
