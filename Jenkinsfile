@@ -22,11 +22,19 @@ pipeline {
 
         stage('Publish to Nexus') {
             steps {
-                sh '''
-                cd app
-                mvn deploy \
-                -DaltDeploymentRepository=nexus::default::http://nexus:8081/repository/maven-releases/
-                '''
+                withCredentials([usernamePassword(
+                    credentialsId: 'nexus-creds',
+                    usernameVariable: 'NEXUS_USER',
+                    passwordVariable: 'NEXUS_PASS'
+                )]) {
+                    sh '''
+                    cd app
+                    mvn deploy \
+                    -DaltDeploymentRepository=nexus::http://nexus:8081/repository/maven-releases/ \
+                    -Dnexus.username=$NEXUS_USER \
+                    -Dnexus.password=$NEXUS_PASS
+                    '''
+                }
             }
         }
 
