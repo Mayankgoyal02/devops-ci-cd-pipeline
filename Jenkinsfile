@@ -14,7 +14,9 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                sh 'cd app && mvn sonar:sonar'
+                withSonarQubeEnv('sonarqube') {
+                    sh 'cd app && mvn sonar:sonar'
+                }
             }
         }
 
