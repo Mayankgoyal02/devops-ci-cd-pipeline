@@ -43,10 +43,11 @@ pipeline {
             }
         }
 
-        stage('Docker Build') {
-            steps {
-                sh 'docker build -t myapp:latest .'
-            }
-        }
+       stage('Docker Build') {
+    steps {
+        sh 'cd app && docker build -t myapp:latest .'
+    }
+}
+
     }
 }
